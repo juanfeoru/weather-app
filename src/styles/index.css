@@ -45,6 +45,9 @@
   /* Typography */
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Cursor — Tailwind v4 preflight sets `cursor: default` on buttons */
+  --cursor-interactive: pointer;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -58,5 +61,9 @@
 
   body {
     @apply min-h-dvh bg-neutral-900 font-sans text-lg text-neutral-0 antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: var(--cursor-interactive);
   }
 }
