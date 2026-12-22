@@ -4,7 +4,7 @@ export function SearchForm() {
   return (
     <form
       role="search"
-      className="mx-auto flex w-full max-w-164 flex-col gap-3 md:flex-row md:gap-4"
+      className="mx-auto flex w-full max-w-164 flex-col gap-3 md:flex-row md:gap-4.5"
     >
       <div className="relative flex-1">
         <img
@@ -22,13 +22,13 @@ export function SearchForm() {
           type="search"
           placeholder="Search for a place..."
           autoComplete="off"
-          className="h-14 w-full rounded-xl bg-neutral-800 pr-5 pl-13 text-base text-neutral-0 transition-colors placeholder:text-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0 md:text-lg"
+          className="h-14 w-full rounded-xl bg-neutral-800 pr-5 pl-13 text-lg text-neutral-0 transition-colors placeholder:text-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0"
         />
       </div>
 
       <button
         type="submit"
-        className="h-14 rounded-xl bg-blue-500 px-7 text-base font-medium text-neutral-0 transition-colors hover:bg-blue-500/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0 md:text-lg"
+        className="h-14 rounded-xl bg-blue-500 px-6 text-lg font-medium text-neutral-0 transition-colors hover:bg-blue-500/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0"
       >
         Search
       </button>

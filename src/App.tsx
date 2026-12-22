@@ -1,85 +1,62 @@
+import { useState } from 'react';
+
+import { CurrentMetrics } from '@/features/current-weather/CurrentMetrics';
+import { CurrentWeatherCard } from '@/features/current-weather/CurrentWeatherCard';
+import { DailyForecast } from '@/features/daily-forecast/DailyForecast';
+import { HourlyForecast } from '@/features/hourly-forecast/HourlyForecast';
 import { AppHeader } from '@/features/layout/AppHeader';
 import { Hero } from '@/features/layout/Hero';
 import { SearchForm } from '@/features/search/SearchForm';
+import { METRIC_UNITS, type Units } from '@/features/units/units';
+import {
+  MOCK_CURRENT_WEATHER,
+  MOCK_DAILY_FORECAST,
+  MOCK_DEFAULT_DAY_ID,
+  MOCK_HOURLY_FORECAST,
+} from '@/mocks/weather';
 
-const METRIC_LABELS = ['Feels Like', 'Humidity', 'Wind', 'Precipitation'];
-const PLACEHOLDER_DAYS = ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'];
-const PLACEHOLDER_HOURS = ['3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM', '9 PM', '10 PM'];
+const DAY_OPTIONS = MOCK_DAILY_FORECAST.map((day) => ({
+  id: day.id,
+  longLabel: day.longLabel,
+}));
 
 export default function App() {
+  const [units, setUnits] = useState<Units>(METRIC_UNITS);
+  const [selectedDayId, setSelectedDayId] = useState(MOCK_DEFAULT_DAY_ID);
+
+  const hourlyForecast = MOCK_HOURLY_FORECAST[selectedDayId] ?? [];
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-304 flex-col px-4 pt-4 md:px-8 md:pt-12">
-      <AppHeader />
+    <div className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-4 pt-4 md:px-8 md:pt-12">
+      <AppHeader units={units} onUnitsChange={setUnits} />
 
       <main className="flex flex-1 flex-col">
         <Hero />
 
-        <div className="mt-16 md:mt-20">
+        <div className="mt-12 md:mt-16">
           <SearchForm />
         </div>
 
-        <div className="mt-9 grid gap-8 md:mt-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-9">
+        <div className="mt-8 grid gap-8 md:mt-12 xl:grid-cols-[minmax(0,1fr)_384px] xl:gap-8">
           <div className="flex flex-col">
-            <section
-              aria-label="Current weather"
-              className="grid min-h-71.5 place-items-center rounded-[20px] bg-blue-700 text-neutral-200"
-            >
-              Current weather
-            </section>
+            <CurrentWeatherCard
+              locationName={MOCK_CURRENT_WEATHER.locationName}
+              dateLabel={MOCK_CURRENT_WEATHER.dateLabel}
+              condition={MOCK_CURRENT_WEATHER.condition}
+              temperatureLabel={MOCK_CURRENT_WEATHER.temperatureLabel}
+            />
 
-            <div className="mt-6 grid grid-cols-2 gap-4 md:mt-8 md:grid-cols-4">
-              {METRIC_LABELS.map((label) => (
-                <div
-                  key={label}
-                  className="flex min-h-29 flex-col justify-between gap-2 rounded-2xl bg-neutral-800 p-5"
-                >
-                  <span className="text-base text-neutral-300 md:text-lg">{label}</span>
-                  <span className="text-3xl text-neutral-0">—</span>
-                </div>
-              ))}
-            </div>
+            <CurrentMetrics {...MOCK_CURRENT_WEATHER.metrics} />
 
-            <section aria-labelledby="daily-forecast-heading" className="mt-10 md:mt-14">
-              <h2 id="daily-forecast-heading" className="text-lg font-semibold text-neutral-0">
-                Daily forecast
-              </h2>
-              <div className="mt-4 grid grid-cols-3 gap-4 md:grid-cols-7">
-                {PLACEHOLDER_DAYS.map((day) => (
-                  <div
-                    key={day}
-                    className="grid min-h-33 place-items-end rounded-2xl bg-neutral-800 p-4 text-base text-neutral-300 md:min-h-40"
-                  >
-                    {day}
-                  </div>
-                ))}
-              </div>
-            </section>
+            <DailyForecast days={MOCK_DAILY_FORECAST} />
           </div>
 
-          <section
-            aria-labelledby="hourly-forecast-heading"
-            className="flex flex-col rounded-[20px] bg-neutral-800 p-5 md:p-6"
-          >
-            <div className="flex items-center justify-between gap-4">
-              <h2 id="hourly-forecast-heading" className="text-lg font-semibold text-neutral-0">
-                Hourly forecast
-              </h2>
-              <span className="rounded-lg bg-neutral-700 px-4 py-2 text-sm text-neutral-200">
-                Tuesday
-              </span>
-            </div>
-
-            <div className="mt-6 flex flex-1 flex-col gap-4">
-              {PLACEHOLDER_HOURS.map((hour) => (
-                <div
-                  key={hour}
-                  className="flex min-h-14.5 items-center rounded-xl bg-neutral-700/60 px-4 text-base text-neutral-300"
-                >
-                  {hour}
-                </div>
-              ))}
-            </div>
-          </section>
+          <HourlyForecast
+            days={DAY_OPTIONS}
+            selectedDayId={selectedDayId}
+            onSelectDay={setSelectedDayId}
+            hours={hourlyForecast}
+          />
         </div>
       </main>
 
