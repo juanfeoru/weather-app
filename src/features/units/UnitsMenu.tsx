@@ -11,7 +11,7 @@ import {
   type TemperatureUnit,
   type Units,
   type WindSpeedUnit,
-} from '@/features/units/units';
+} from '@/lib/units';
 
 const TEMPERATURE_OPTIONS: { value: TemperatureUnit; label: string }[] = [
   { value: 'celsius', label: 'Celsius (°C)' },

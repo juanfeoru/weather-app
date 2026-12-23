@@ -27,3 +27,17 @@ export function isMetricUnits(units: Units): boolean {
     units.precipitation === METRIC_UNITS.precipitation
   );
 }
+
+export function toTemperatureUnit(celsius: number, unit: TemperatureUnit): number {
+  return Math.round(unit === 'celsius' ? celsius : (celsius * 9) / 5 + 32);
+}
+
+export function toWindSpeedUnit(kmh: number, unit: WindSpeedUnit): number {
+  return Math.round(unit === 'kmh' ? kmh : kmh / 1.609344);
+}
+
+export function toPrecipitationUnit(mm: number, unit: PrecipitationUnit): number {
+  if (unit === 'mm') return Number(mm.toFixed(1));
+
+  return Number((mm / 25.4).toFixed(1));
+}

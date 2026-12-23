@@ -7,7 +7,7 @@ import { HourlyForecast } from '@/features/hourly-forecast/HourlyForecast';
 import { AppHeader } from '@/features/layout/AppHeader';
 import { Hero } from '@/features/layout/Hero';
 import { SearchForm } from '@/features/search/SearchForm';
-import { METRIC_UNITS, type Units } from '@/features/units/units';
+import { METRIC_UNITS, type Units } from '@/lib/units';
 import {
   MOCK_CURRENT_WEATHER,
   MOCK_DAILY_FORECAST,

@@ -1,6 +1,6 @@
 import logo from '@/assets/images/logo.svg';
 import { UnitsMenu } from '@/features/units/UnitsMenu';
-import type { Units } from '@/features/units/units';
+import type { Units } from '@/lib/units';
 
 interface AppHeaderProps {
   units: Units;
