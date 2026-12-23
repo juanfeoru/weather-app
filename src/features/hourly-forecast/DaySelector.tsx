@@ -50,7 +50,7 @@ export function DaySelector({ days, selectedDayId, onSelectDay }: DaySelectorPro
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((isOpen) => !isOpen)}
-        className="flex h-11 items-center gap-3 rounded-lg bg-neutral-700 px-4 text-base font-medium text-neutral-0 transition-colors hover:bg-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0"
+        className="flex h-9.5 items-center gap-3 rounded-lg bg-neutral-600 px-4 text-base font-medium text-neutral-0 transition-colors hover:bg-neutral-600/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0"
       >
         {selectedDay?.longLabel ?? '—'}
         <img src={dropdownIcon} alt="" aria-hidden="true" className="size-3" />
