@@ -7,57 +7,70 @@ import { HourlyForecast } from '@/features/hourly-forecast/HourlyForecast';
 import { AppHeader } from '@/features/layout/AppHeader';
 import { Hero } from '@/features/layout/Hero';
 import { SearchForm } from '@/features/search/SearchForm';
+import { WeatherError } from '@/features/weather-state/WeatherError';
+import { WeatherLoading } from '@/features/weather-state/WeatherLoading';
+import { useWeather } from '@/hooks/useWeather';
+import { DEFAULT_LOCATION } from '@/lib/location';
 import { METRIC_UNITS, type Units } from '@/lib/units';
-import {
-  MOCK_CURRENT_WEATHER,
-  MOCK_DAILY_FORECAST,
-  MOCK_DEFAULT_DAY_ID,
-  MOCK_HOURLY_FORECAST,
-} from '@/mocks/weather';
-
-const DAY_OPTIONS = MOCK_DAILY_FORECAST.map((day) => ({
-  id: day.id,
-  longLabel: day.longLabel,
-}));
+import { toWeatherView } from '@/lib/weather-mapper';
+import type { Location } from '@/types/weather';
 
 export default function App() {
   const [units, setUnits] = useState<Units>(METRIC_UNITS);
-  const [selectedDayId, setSelectedDayId] = useState(MOCK_DEFAULT_DAY_ID);
+  const [location] = useState<Location>(DEFAULT_LOCATION);
+  const [selectedDayId, setSelectedDayId] = useState('');
+  const { state: weatherState, retry } = useWeather(location);
 
-  const hourlyForecast = MOCK_HOURLY_FORECAST[selectedDayId] ?? [];
+  const view = weatherState.status === 'success' ? toWeatherView(weatherState.data, units) : null;
+  const activeDayId =
+    view && view.daily.some((day) => day.id === selectedDayId)
+      ? selectedDayId
+      : (view?.daily[0]?.id ?? '');
+  const dayOptions = view?.daily.map(({ id, longLabel }) => ({ id, longLabel })) ?? [];
+  const hourlyForecast = view?.hourlyByDay[activeDayId] ?? [];
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-4 pt-4 md:px-8 md:pt-12">
       <AppHeader units={units} onUnitsChange={setUnits} />
 
       <main className="flex flex-1 flex-col">
-        <Hero />
+        {weatherState.status === 'error' ? (
+          <WeatherError onRetry={retry} />
+        ) : (
+          <>
+            <Hero />
 
-        <div className="mt-12 md:mt-16">
-          <SearchForm />
-        </div>
+            <div className="mt-12 md:mt-16">
+              <SearchForm />
+            </div>
 
-        <div className="mt-8 grid gap-8 md:mt-12 xl:grid-cols-[minmax(0,1fr)_384px] xl:gap-8">
-          <div className="flex flex-col">
-            <CurrentWeatherCard
-              locationName={MOCK_CURRENT_WEATHER.locationName}
-              dateLabel={MOCK_CURRENT_WEATHER.dateLabel}
-              condition={MOCK_CURRENT_WEATHER.condition}
-              temperatureLabel={MOCK_CURRENT_WEATHER.temperatureLabel}
-            />
+            {weatherState.status === 'loading' && <WeatherLoading />}
 
-            <CurrentMetrics {...MOCK_CURRENT_WEATHER.metrics} />
+            {weatherState.status === 'success' && view && (
+              <div className="mt-8 grid gap-8 md:mt-12 xl:grid-cols-[minmax(0,1fr)_384px] xl:gap-8">
+                <div className="flex flex-col">
+                  <CurrentWeatherCard
+                    locationName={view.current.locationName}
+                    dateLabel={view.current.dateLabel}
+                    condition={view.current.condition}
+                    temperatureLabel={view.current.temperatureLabel}
+                  />
 
-            <DailyForecast days={MOCK_DAILY_FORECAST} />
-          </div>
+                  <CurrentMetrics {...view.metrics} />
 
-          <HourlyForecast
-            days={DAY_OPTIONS}
-            selectedDayId={selectedDayId}
-            onSelectDay={setSelectedDayId}
-            hours={hourlyForecast}
-          />
-        </div>
+                  <DailyForecast days={view.daily} />
+                </div>
+
+                <HourlyForecast
+                  days={dayOptions}
+                  selectedDayId={activeDayId}
+                  onSelectDay={setSelectedDayId}
+                  hours={hourlyForecast}
+                />
+              </div>
+            )}
+          </>
+        )}
       </main>
 
       <footer className="pt-10 pb-6 text-center text-xs text-neutral-300">
