@@ -9,7 +9,9 @@ import { Hero } from '@/features/layout/Hero';
 import { SearchForm } from '@/features/search/SearchForm';
 import { WeatherError } from '@/features/weather-state/WeatherError';
 import { WeatherLoading } from '@/features/weather-state/WeatherLoading';
+import { NoSearchResults } from '@/features/weather-state/NoSearchResults';
 import { useWeather } from '@/hooks/useWeather';
+import { useLocationSearch } from '@/hooks/useLocationSearch';
 import { DEFAULT_LOCATION } from '@/lib/location';
 import { METRIC_UNITS, type Units } from '@/lib/units';
 import { toWeatherView } from '@/lib/weather-mapper';
@@ -17,9 +19,25 @@ import type { Location } from '@/types/weather';
 
 export default function App() {
   const [units, setUnits] = useState<Units>(METRIC_UNITS);
-  const [location] = useState<Location>(DEFAULT_LOCATION);
+  const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
   const [selectedDayId, setSelectedDayId] = useState('');
   const { state: weatherState, retry } = useWeather(location);
+  const { query, setQuery, state: searchState, reset: resetSearch } = useLocationSearch();
+
+  function selectLocation(next: Location) {
+    setLocation(next);
+    setSelectedDayId('');
+    resetSearch();
+  }
+
+  function submitSearch() {
+    if (searchState.status !== 'results') return;
+
+    const firstResult = searchState.results[0];
+    if (!firstResult) return;
+
+    selectLocation(firstResult);
+  }
 
   const view = weatherState.status === 'success' ? toWeatherView(weatherState.data, units) : null;
   const activeDayId =
@@ -41,33 +59,45 @@ export default function App() {
             <Hero />
 
             <div className="mt-12 md:mt-16">
-              <SearchForm />
+              <SearchForm
+                query={query}
+                onQueryChange={setQuery}
+                onSubmit={submitSearch}
+                searchState={searchState}
+                onSelectLocation={selectLocation}
+              />
             </div>
 
-            {weatherState.status === 'loading' && <WeatherLoading />}
+            {searchState.status === 'empty' ? (
+              <NoSearchResults />
+            ) : (
+              <>
+                {weatherState.status === 'loading' && <WeatherLoading />}
 
-            {weatherState.status === 'success' && view && (
-              <div className="mt-8 grid gap-8 md:mt-12 xl:grid-cols-[minmax(0,1fr)_384px] xl:gap-8">
-                <div className="flex flex-col">
-                  <CurrentWeatherCard
-                    locationName={view.current.locationName}
-                    dateLabel={view.current.dateLabel}
-                    condition={view.current.condition}
-                    temperatureLabel={view.current.temperatureLabel}
-                  />
+                {weatherState.status === 'success' && view && (
+                  <div className="mt-8 grid gap-8 md:mt-12 xl:grid-cols-[minmax(0,1fr)_384px] xl:gap-8">
+                    <div className="flex flex-col">
+                      <CurrentWeatherCard
+                        locationName={view.current.locationName}
+                        dateLabel={view.current.dateLabel}
+                        condition={view.current.condition}
+                        temperatureLabel={view.current.temperatureLabel}
+                      />
 
-                  <CurrentMetrics {...view.metrics} />
+                      <CurrentMetrics {...view.metrics} />
 
-                  <DailyForecast days={view.daily} />
-                </div>
+                      <DailyForecast days={view.daily} />
+                    </div>
 
-                <HourlyForecast
-                  days={dayOptions}
-                  selectedDayId={activeDayId}
-                  onSelectDay={setSelectedDayId}
-                  hours={hourlyForecast}
-                />
-              </div>
+                    <HourlyForecast
+                      days={dayOptions}
+                      selectedDayId={activeDayId}
+                      onSelectDay={setSelectedDayId}
+                      hours={hourlyForecast}
+                    />
+                  </div>
+                )}
+              </>
             )}
           </>
         )}
