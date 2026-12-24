@@ -29,7 +29,11 @@ export function HourlyForecast({ days, selectedDayId, onSelectDay, hours }: Hour
         <DaySelector days={days} selectedDayId={selectedDayId} onSelectDay={onSelectDay} />
       </div>
 
-      <ul className="mt-4 flex max-h-147.5 flex-col gap-4.5 overflow-y-auto pr-1 [scrollbar-color:var(--color-neutral-600)_transparent] scrollbar-thin">
+      <ul
+        tabIndex={0}
+        aria-label="Hourly forecast hours"
+        className="mt-4 flex max-h-147.5 flex-col gap-4.5 overflow-y-auto pr-1 [scrollbar-color:var(--color-neutral-600)_transparent] scrollbar-thin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0"
+      >
         {hours.map((hour) => (
           <li
             key={hour.id}

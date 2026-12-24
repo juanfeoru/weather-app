@@ -71,6 +71,7 @@ export default function App() {
                 onSubmit={submitSearch}
                 searchState={searchState}
                 onSelectLocation={selectLocation}
+                onDismiss={resetSearch}
               />
             </div>
 

@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import loadingIcon from '@/assets/images/icon-loading.svg';
 import searchIcon from '@/assets/images/icon-search.svg';
 import { formatLocationSuggestion } from '@/lib/format';
@@ -13,6 +15,7 @@ interface SearchFormProps {
   onSubmit: () => void;
   searchState: LocationSearchState;
   onSelectLocation: (location: Location) => void;
+  onDismiss: () => void;
 }
 
 export function SearchForm({
@@ -21,14 +24,50 @@ export function SearchForm({
   onSubmit,
   searchState,
   onSelectLocation,
+  onDismiss,
 }: SearchFormProps) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const showPanel =
     searchState.status === 'searching' ||
     searchState.status === 'results' ||
     searchState.status === 'error';
 
+  useEffect(() => {
+    if (!showPanel) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!(event.target instanceof Node) || !formRef.current?.contains(event.target)) {
+        onDismiss();
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+
+      event.preventDefault();
+      onDismiss();
+      inputRef.current?.focus();
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showPanel, onDismiss]);
+
+  function handleSelectLocation(location: Location) {
+    onSelectLocation(location);
+    inputRef.current?.focus();
+  }
+
   return (
     <form
+      ref={formRef}
       role="search"
       onSubmit={(event) => {
         event.preventDefault();
@@ -47,6 +86,7 @@ export function SearchForm({
           Search for a place
         </label>
         <input
+          ref={inputRef}
           id="location-search"
           name="location"
           type="search"
@@ -76,19 +116,26 @@ export function SearchForm({
             )}
 
             {searchState.status === 'results' && (
-              <ul aria-label="Location suggestions" className="flex flex-col gap-1 p-2">
-                {searchState.results.map((location) => (
-                  <li key={location.id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectLocation(location)}
-                      className={SUGGESTION_CLASSES}
-                    >
-                      {formatLocationSuggestion(location)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <p role="status" className="sr-only">
+                  {searchState.results.length}{' '}
+                  {searchState.results.length === 1 ? 'suggestion' : 'suggestions'} found. Press Tab
+                  to review.
+                </p>
+                <ul aria-label="Location suggestions" className="flex flex-col gap-1 p-2">
+                  {searchState.results.map((location) => (
+                    <li key={location.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectLocation(location)}
+                        className={SUGGESTION_CLASSES}
+                      >
+                        {formatLocationSuggestion(location)}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
 
             {searchState.status === 'error' && (
