@@ -13,12 +13,13 @@ import { NoSearchResults } from '@/features/weather-state/NoSearchResults';
 import { useWeather } from '@/hooks/useWeather';
 import { useLocationSearch } from '@/hooks/useLocationSearch';
 import { DEFAULT_LOCATION } from '@/lib/location';
-import { METRIC_UNITS, type Units } from '@/lib/units';
+import type { Units } from '@/lib/units';
 import { toWeatherView } from '@/lib/weather-mapper';
+import { loadUnits, saveUnits } from '@/lib/units-storage';
 import type { Location } from '@/types/weather';
 
 export default function App() {
-  const [units, setUnits] = useState<Units>(METRIC_UNITS);
+  const [units, setUnits] = useState<Units>(loadUnits);
   const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
   const [selectedDayId, setSelectedDayId] = useState('');
   const { state: weatherState, retry } = useWeather(location);
@@ -39,6 +40,11 @@ export default function App() {
     selectLocation(firstResult);
   }
 
+  function changeUnits(next: Units) {
+    setUnits(next);
+    saveUnits(next);
+  }
+
   const view = weatherState.status === 'success' ? toWeatherView(weatherState.data, units) : null;
   const activeDayId =
     view && view.daily.some((day) => day.id === selectedDayId)
@@ -49,7 +55,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col px-4 pt-4 md:px-8 md:pt-12">
-      <AppHeader units={units} onUnitsChange={setUnits} />
+      <AppHeader units={units} onUnitsChange={changeUnits} />
 
       <main className="flex flex-1 flex-col">
         {weatherState.status === 'error' ? (
