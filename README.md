@@ -1,116 +1,203 @@
-# Frontend Mentor - Weather app
+# Weather Now — Weather app solution
 
-![Design preview for the Weather app coding challenge](./preview.jpg)
+A responsive weather dashboard built for the [Frontend Mentor Weather app challenge](https://www.frontendmentor.io/challenges/weather-app-K1FhddVm49). It shows current conditions, key weather metrics, a 7-day forecast and an hourly forecast powered by the [Open-Meteo API](https://open-meteo.com/), with no API key or environment variables required.
 
-## Welcome! 👋
+![Weather Now on desktop showing the current weather and forecast for New York](./screenshots/desktop.png)
 
-Thanks for checking out this coding challenge.
+<p align="center">
+  <img src="./screenshots/mobile.png" alt="Weather Now on mobile showing the same location in a single-column layout" width="320" />
+</p>
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+## Features
 
-**To do this challenge, you need a good understanding of HTML, CSS, and JavaScript.**
+- **Current weather card** with location, formatted date, condition icon and temperature.
+- **Weather metrics**: feels like, humidity, wind speed and precipitation.
+- **7-day forecast** with weekday, condition icon and daily high/low temperatures.
+- **Hourly forecast** grouped by day. Today starts at the current hour; future days show the full 24 hours. The day selector switches between days.
+- **Location search** with a 300 ms debounce, minimum query length of two characters and live suggestions. Loading, results, empty and error states are handled, and selecting a suggestion loads that place's weather.
+- **Units menu**: quick switch between Metric and Imperial, plus independent temperature, wind speed and precipitation unit choices. The chosen units are remembered in `localStorage`.
+- **Clear request states**: loading skeleton, API error with retry button, and an empty-search state.
+- **Accessible keyboard interactions** for menus, search suggestions and the scrollable hourly list.
+- **Mobile-first responsive layout** verified from 320 px up to 1440 px.
+- **Automated tests** covering unit conversion, storage validation, formatters, data mapping, async hooks and interactive components.
 
-## The challenge
+## Tech stack
 
-Build a weather app using the [Open-Meteo API](https://open-meteo.com/) and get it looking as close to the design as possible.
+- [React 19](https://react.dev/) with function components and hooks
+- [TypeScript](https://www.typescriptlang.org/) with `strict` enabled
+- [Vite 8](https://vite.dev/) for development and production builds
+- [Tailwind CSS v4](https://tailwindcss.com/) with design tokens defined in CSS
+- [Open-Meteo Forecast API](https://open-meteo.com/en/docs) and [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
+- Native [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) with `AbortController`
+- [Vitest](https://vitest.dev/) + [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) + `user-event` + `jest-dom` with `jsdom`
+- [ESLint](https://eslint.org/) and [Prettier](https://prettier.io/) for code quality and formatting
 
-You can use any tools you like to help you complete the challenge. So if you've got something you'd like to practice, feel free to give it a go.
+No routing, state management library, HTTP client or component library is used.
 
-Your users should be able to:
+## Project structure
 
-- Search for weather information by entering a location in the search bar
-- View current weather conditions including temperature, weather icon, and location details
-- See additional weather metrics like "feels like" temperature, humidity percentage, wind speed, and precipitation amounts
-- Browse a 7-day weather forecast with daily high/low temperatures and weather icons
-- View an hourly forecast showing temperature changes throughout the day
-- Switch between different days of the week using the day selector in the hourly forecast section
-- Toggle between Imperial and Metric measurement units via the units dropdown
-- View the optimal layout for the interface depending on their device's screen size
-- See hover and focus states for all interactive elements on the page
+```text
+src/
+├── components/           Reusable presentational components
+│   ├── MetricCard.tsx
+│   └── WeatherIcon.tsx
+├── features/             UI grouped by feature
+│   ├── current-weather/  Current weather card and metrics
+│   ├── daily-forecast/   7-day forecast
+│   ├── hourly-forecast/  Hourly list and day selector
+│   ├── layout/           Header, hero and page shell
+│   ├── search/           Search form and suggestions panel
+│   ├── units/            Units dropdown
+│   └── weather-state/    Loading, error and no-results states
+├── hooks/                useWeather, useLocationSearch and useMenu
+├── lib/                  Units, storage, formatters, WMO codes and mappers
+├── services/             Open-Meteo Forecast and Geocoding requests
+├── types/                Separate API response and internal domain types
+├── test/                 Vitest setup
+├── App.tsx
+└── main.tsx
+```
 
 ## Getting started
 
-### What's included
+### Prerequisites
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design.
+- Node.js 24 or newer
+- pnpm 12 or newer
 
-**In your download:**
-- Mobile and desktop designs (JPG format)
-- All required assets in the `/assets` folder
-- Variable and static font files (or link to Google Fonts)
-- `style-guide.md` with colors, fonts, and other design specs
+### Run locally
 
-**Want more accurate builds?** The designs are in JPG static format, which means you'll need to use your best judgment for styles such as `font-size`, `padding`, and `margin`. If you'd like the Figma design file to help build a more accurate solution faster, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+```bash
+pnpm install
+pnpm dev
+```
 
-### API setup
+Open the URL printed by Vite (usually `http://localhost:5173`). The app loads Berlin by default on first visit.
 
-This project uses the [Open-Meteo API](https://open-meteo.com/) to fetch weather data.
+### Scripts
 
-**Good news:** Open-Meteo is completely free and doesn't require an API key! You can start making requests right away.
+| Command             | Description                                            |
+| ------------------- | ------------------------------------------------------ |
+| `pnpm dev`          | Start the development server.                          |
+| `pnpm build`        | Type-check and create the production build in `dist/`. |
+| `pnpm preview`      | Serve the production build locally.                    |
+| `pnpm typecheck`    | Run the TypeScript compiler without emitting files.    |
+| `pnpm lint`         | Run ESLint across the project.                         |
+| `pnpm lint:fix`     | Run ESLint and apply automatic fixes.                  |
+| `pnpm format`       | Format all project files with Prettier.                |
+| `pnpm format:check` | Check formatting without changing files.               |
+| `pnpm test`         | Run all tests once with Vitest.                        |
+| `pnpm test:watch`   | Run tests in watch mode while developing.              |
 
-- **API Documentation:** [https://open-meteo.com/en/docs](https://open-meteo.com/en/docs)
-- **No rate limits** for reasonable personal use
-- Example endpoint: `https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current_weather=true`
+## How it works
 
-Check their documentation for all available weather parameters and location search capabilities.
+### Data flow
 
-## Using AI coding assistants
+```text
+Open-Meteo APIs
+  → services/        fetch and typed API responses
+  → lib/ mappers     convert API responses into domain models
+  → hooks/           manage loading, success, error and cancellation
+  → lib/ formatters  build view models with the selected units
+  → features/        presentational components
+```
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+API response types (`src/types/api.ts`) are kept separate from internal domain models (`src/types/weather.ts`). This isolates components from the external API shape and makes data handling easier to test.
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+### Location search
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+- Queries shorter than two characters stay idle.
+- Input is debounced by 300 ms before calling the Open-Meteo Geocoding API.
+- Starting a new search cancels the previous request with an `AbortController`, and stale responses are ignored.
+- Results are mapped to the internal `Location` model and displayed as keyboard-accessible suggestion buttons.
+- Escape or clicking outside dismisses the panel and returns focus to the search input.
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+### Units
 
-## Building your project
+- Weather is always requested in metric units (`temperature_unit=celsius`, `wind_speed_unit=kmh`, `precipitation_unit=mm`).
+- The Units menu can switch between metric and imperial presets or change each unit separately (Celsius/Fahrenheit, km/h/mph, mm/in).
+- Conversions happen in `src/lib/units.ts`.
+- Selected units are saved to `localStorage` under `weather-now:units`. When loading, the stored value is validated; missing, malformed or inaccessible storage safely falls back to metric units.
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+### Forecast display
 
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
+- Today's hourly list starts at the current hour in the location's local time. Following days include all 24 hours.
+- Dates and times are parsed consistently and formatted with `Intl.DateTimeFormat` to avoid off-by-one day errors from the browser timezone.
+- WMO weather codes are mapped to the app's eight condition icons in `src/lib/wmo.ts`.
 
-### Want some support on the challenge?
+### Error and edge cases
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+- Network or API failures show an error state with a Retry button.
+- Incomplete daily or hourly entries from the API are skipped instead of breaking the UI.
+- Searches with no matches show a clear empty state and keep the previous forecast out of the way.
+- Local storage can be blocked by browser privacy settings; the app keeps working without persisting units.
 
-## Deploying your project
+## Accessibility and keyboard support
 
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
+- Semantic landmarks and headings, labelled form controls, and descriptive accessible names.
+- The Units and day selector menus follow menu semantics:
+  - `Enter`, `Space` or arrow keys open the menu.
+  - `ArrowDown`/`ArrowUp`, `Home` and `End` move focus between items.
+  - `Escape` closes the menu and returns focus to the trigger.
+  - `Tab` closes the menu and lets focus continue normally.
+  - Clicking outside closes the menu.
+- Search suggestions are reached with `Tab`; a screen-reader status announces the result count, and selecting a suggestion returns focus to the input.
+- The scrollable hourly list is keyboard focusable and has a visible focus ring.
+- Visible `:focus-visible` outlines on interactive elements.
+- Animations respect `prefers-reduced-motion`.
 
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
+## Testing
 
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
+```bash
+pnpm test      # run once
+pnpm test:watch
+```
 
-## Submitting your solution
+The suite contains **9 test files and 75 tests**:
 
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
+- Unit conversions and rounding, unit storage validation and fallback behaviour.
+- Formatters for temperature, wind, precipitation, locations, dates and hours.
+- API-to-domain mapping and view-model building for metric and imperial units.
+- `useWeather`: loading, success, error, retry and request cancellation on location change.
+- `useLocationSearch`: debounce, results, empty, error, stale response handling and reset.
+- Component interactions: day selector, units menu and search form, including menu keyboard navigation and focus management.
 
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
+Vitest is configured with `jsdom`, `pool: 'vmThreads'` and `maxWorkers: 2` so browser environments are reused between test files without exhausting memory on modest hardware.
 
-**We strongly recommend overwriting this `README.md` with a custom one.** We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code. The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings.
+## Deployment
 
-## Sharing your solution
+The project builds to static files in `dist/`:
 
-There are multiple places you can share your solution:
+```bash
+pnpm build
+pnpm preview   # verify the production build locally
+```
 
-1. Submit it on the platform and share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community)
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
+Open-Meteo does not require an API key, so there are no environment variables to configure. The app has no client-side routing, so no rewrite rules are needed.
 
-## Got feedback for us?
+- **Vercel / Netlify**: import the repository, use `pnpm build` as the build command and `dist` as the output directory. Both platforms detect Vite and pnpm automatically.
+- **GitHub Pages**: works for project pages after setting Vite's `base` option to the repository name; Vercel or Netlify are simpler because they serve from the domain root.
 
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
+Live demo: _add the deployed URL here._
 
-**This challenge is completely free. Please share it with anyone who will find it useful for practice.**
+## Technical decisions
 
-**Have fun building!** 🚀
+- **Fetch API over an HTTP client**: the app only makes two simple GET requests, so a small `fetchJson` helper with an `ApiError` class is enough.
+- **Client-side unit conversion**: weather is fetched once in metric units and converted in memory when units change, avoiding extra requests and keeping formatting deterministic.
+- **Derived state over syncing effects**: the hooks compute loading/results from a request key instead of calling `setState` synchronously inside effects, which avoids stale flashes and satisfies the React hooks lint rules.
+- **Small shared menu hook**: `useMenu` centralises open/close, outside click, focus entry/return and keyboard navigation for both dropdowns without adding a UI library.
+- **Proportional architecture**: small components, no premature abstractions, and plain `useState` are enough for this app's size.
+
+## AI collaboration
+
+AI assistance was used as a mentor during planning, code reviews, testing guidance and documentation. Architecture decisions, implementation and verification were carried out iteratively alongside it.
+
+## Credits
+
+- Challenge and design: [Frontend Mentor](https://www.frontendmentor.io/challenges/weather-app-K1FhddVm49)
+- Weather data: [Open-Meteo](https://open-meteo.com/)
+- Fonts: [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque)
+
+## Author
+
+- GitHub: [@juanfeoru](https://github.com/juanfeoru)
